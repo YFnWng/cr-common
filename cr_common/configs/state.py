@@ -10,7 +10,7 @@ import numpy as np
 class NodeState:
     """Estimated state at a single node along the rod."""
 
-    arclength: float                        # arc length from base (mm)
+    arclength: float                        # arc length from base (m)
     pose: np.ndarray                        # (7,) [x,y,z, qx,qy,qz,qw] in world frame
     strain: np.ndarray                      # (3,) curvature/torsion [u1,u2,u3] (rad/mm)
     covariance: np.ndarray                  # (6,6) marginal pose covariance
@@ -30,7 +30,7 @@ class NodeState:
 
 @dataclass
 class RodState:
-    """Full estimated state of the Cosserat rod at one timestep."""
+    """Full estimated state in SI units for one timestep of a Cosserat rod."""
 
     timestamp: float
     nodes: List[NodeState]

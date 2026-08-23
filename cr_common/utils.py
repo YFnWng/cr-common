@@ -199,7 +199,10 @@ def world_velocity_to_body(pose_quat: np.ndarray,
 # Ported from github.com/YFnWng/continuumSim/SE3.py with singularity handling
 # ---------------------------------------------------------------------------
 
-import torch
+try:
+    import torch
+except ImportError:  # Torch helpers are an optional cr-common feature.
+    torch = None
 
 
 def skew_torch(v: torch.Tensor) -> torch.Tensor:

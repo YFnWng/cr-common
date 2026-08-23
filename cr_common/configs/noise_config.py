@@ -11,7 +11,8 @@ import numpy as np
 class NoiseConfig:
     """Noise covariance parameters for the factor graph.
 
-    All positional units in mm; angular units in rad.
+    All values use SI units: positions in metres, angles in radians,
+    curvature in rad/m, forces in N, and moments in N*m.
     """
 
     # Process noise: integrated GP covariance per unit arc length.
@@ -22,21 +23,21 @@ class NoiseConfig:
     )
 
     # Base pose prior — very tight (known from hardware encoder / scene)
-    base_pose_std: float = 1e-3     # applied to all 6 DOF equally
+    base_pose_std: float = 1e-3     # m / rad, applied to all 6 DOF equally
 
     # EM coil: full 6-DOF pose measurement
-    em_position_std: float = 0.7    # mm
+    em_position_std: float = 0.0007  # m
     em_orientation_std: float = 0.0175  # rad (~1 degree)
 
     # MRI coil: 3-DOF position only
-    mri_position_std: float = 2.5   # mm
+    mri_position_std: float = 0.0025  # m
 
     # FBG strain: 3-DOF curvature/torsion (midpoint observation)
-    fbg_strain_std: float = 0.01    # rad/mm
+    fbg_strain_std: float = 10.0    # rad/m
 
     # Tip strain prior: anchors S(n_sections) ≈ 0 (free-end boundary condition).
     # Replaces the old zero-mean section priors; only the tip is constrained.
-    tip_strain_std: float = 0.05    # rad/mm
+    tip_strain_std: float = 50.0    # rad/m
 
     # --- Dynamic kinematics (Teetaert 2025) ---
     # Body-centric velocity ϖ ∈ ℝ⁶ process noise (spatial GP, temporal GP).

@@ -11,8 +11,9 @@ import numpy as np
 class MeasurementPacket:
     """Typed container for one timestep's sensor observations.
 
-    All position/pose values are in the world frame, in mm (positions) and
-    radians (orientations).
+    All position/pose values are in the world frame, in metres (positions)
+    and radians (orientations). Transport adapters are responsible for unit
+    conversion at system boundaries (for example, OpenIGTLink RAS mm).
 
     **Index convention** — every dict keyed by a rod node or section index
     (``positions``, ``poses``, ``strains``, ``node_strains``, ``wrenches``)
@@ -32,7 +33,7 @@ class MeasurementPacket:
         node (``rod.proximal_node_idx``, ``k_est = 0``).  Required when
         ``known_base_pose=True``; may be ``None`` otherwise.
     cable_disp : float, optional
-        Cable displacement (mm).  Set when cable is displacement-controlled.
+        Cable displacement (m).  Set when cable is displacement-controlled.
     cable_tensions : np.ndarray, shape (n_cables,), optional
         Per-cable tensions (N).  Set when cable is force-controlled.  Single-
         cable setups use a length-1 array.  ``None`` to let the estimator
