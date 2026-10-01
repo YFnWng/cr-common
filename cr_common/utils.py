@@ -5,13 +5,24 @@ representation from Zhou et al. 2020.
 from __future__ import annotations
 
 import numpy as np
-import gtsam
+try:
+    import gtsam
+except ImportError:  # Torch-only deployment paths do not require GTSAM.
+    gtsam = None
+
+
+def _require_gtsam():
+    if gtsam is None:
+        raise ImportError(
+            "GTSAM is required for Pose3 conversion utilities; install gtsam "
+            "or use the torch-only SE(3) helpers")
 
 # Identity R9 representation: [R[:,0]; R[:,1]; t] at identity pose
 R9_IDENTITY = np.array([1., 0., 0., 0., 1., 0., 0., 0., 0.])
 
 def pose_from_vec7(v: np.ndarray) -> gtsam.Pose3:
     """Convert [x, y, z, qx, qy, qz, qw] → gtsam.Pose3."""
+    _require_gtsam()
     qx, qy, qz, qw = float(v[3]), float(v[4]), float(v[5]), float(v[6])
     rot = gtsam.Rot3.Quaternion(qw, qx, qy, qz)
     t   = np.array([float(v[0]), float(v[1]), float(v[2])])
@@ -20,12 +31,14 @@ def pose_from_vec7(v: np.ndarray) -> gtsam.Pose3:
 
 def rot3_to_quat(rot: gtsam.Rot3) -> np.ndarray:
     """Return [qx, qy, qz, qw] from gtsam.Rot3."""
+    _require_gtsam()
     q = rot.toQuaternion()
     return np.array([q.x(), q.y(), q.z(), q.w()])
 
 
 def pose3_to_vec7(X: gtsam.Pose3) -> np.ndarray:
     """Convert gtsam.Pose3 → [x, y, z, qx, qy, qz, qw]."""
+    _require_gtsam()
     t = X.translation()
     q = rot3_to_quat(X.rotation())
     return np.concatenate([t, q])
