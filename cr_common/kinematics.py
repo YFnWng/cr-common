@@ -17,6 +17,7 @@ def pcs_forward_kinematics_torch(
     strain: torch.Tensor,
     interface_pose: torch.Tensor,
     section_lengths: Union[float, torch.Tensor],
+    *, return_endpoint: bool = False,
 ) -> torch.Tensor:
     """Propagate an unshearable/inextensible PCS rod from a full SE(3) pose.
 
@@ -31,7 +32,8 @@ def pcs_forward_kinematics_torch(
 
     Returns
     -------
-    ``(..., n_sections + 1, 4, 4)`` material-frame transforms.
+    ``(..., n_sections + 1, 4, 4)`` material-frame transforms, or only the
+    final ``(..., 4, 4)`` transform when ``return_endpoint=True``.
 
     Notes
     -----
@@ -60,10 +62,10 @@ def pcs_forward_kinematics_torch(
     translation[..., 2] = ds
     increments = se3_exp_torch(torch.cat([omega, translation], dim=-1))
 
-    frames = [interface_pose]
+    frames = None if return_endpoint else [interface_pose]
     current = interface_pose
     for section in range(n_sections):
         current = torch.matmul(current, increments[..., section, :, :])
-        frames.append(current)
-    return torch.stack(frames, dim=-3)
-
+        if frames is not None:
+            frames.append(current)
+    return current if frames is None else torch.stack(frames, dim=-3)

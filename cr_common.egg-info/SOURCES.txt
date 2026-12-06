@@ -1,5 +1,6 @@
 pyproject.toml
 cr_common/__init__.py
+cr_common/kinematics.py
 cr_common/robot_interface.py
 cr_common/utils.py
 cr_common.egg-info/PKG-INFO
